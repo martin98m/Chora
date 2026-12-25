@@ -45,6 +45,9 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         debug {
+            // Separate package so it installs alongside the normal version
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
             isDebuggable = false
             isProfileable = true
         }
