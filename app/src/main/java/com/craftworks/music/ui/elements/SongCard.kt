@@ -25,6 +25,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,12 +63,21 @@ import com.craftworks.music.data.model.favorite
 import com.craftworks.music.data.model.getProvider
 import com.craftworks.music.data.model.id
 import com.craftworks.music.data.model.providerType
+import com.craftworks.music.managers.DownloadTracker
 import com.craftworks.music.player.SongHelper
 import com.craftworks.music.ui.elements.dialogs.AddToPlaylist
 import com.craftworks.music.ui.elements.dialogs.RatingDialog
 import com.craftworks.music.ui.viewmodels.SongsScreenViewModel
 import com.craftworks.music.utils.StringUtils
 import kotlinx.coroutines.launch
+
+/** Whether the song has a downloaded copy that plays without a connection. */
+@Composable
+fun isSongDownloaded(metadata: MediaMetadata): Boolean {
+    val downloaded by DownloadTracker.downloaded.collectAsState()
+    val key = remember(metadata) { DownloadTracker.key(metadata) }
+    return key != null && key in downloaded
+}
 
 @Composable
 fun HorizontalSongCard(
@@ -180,6 +190,15 @@ fun HorizontalSongCard(
                             imageVector = ImageVector.vectorResource(R.drawable.round_favorite_24),
                             contentDescription = stringResource(R.string.sort_by_favorite),
                             tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+
+                    if (isSongDownloaded(song.mediaMetadata)) {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.rounded_download_done_24),
+                            contentDescription = stringResource(R.string.status_downloaded),
+                            tint = LocalContentColor.current.copy(0.5f),
                             modifier = Modifier.size(16.dp)
                         )
                     }

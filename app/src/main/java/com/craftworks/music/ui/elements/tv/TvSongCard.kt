@@ -35,6 +35,7 @@ import coil3.request.crossfade
 import com.craftworks.music.R
 import com.craftworks.music.data.model.favorite
 import com.craftworks.music.data.model.id
+import com.craftworks.music.ui.elements.isSongDownloaded
 
 @Preview(showBackground = true, device = "id:tv_1080p")
 @Composable
@@ -110,6 +111,15 @@ fun TvHorizontalSongCard(
                         imageVector = ImageVector.vectorResource(R.drawable.round_favorite_24),
                         contentDescription = stringResource(R.string.sort_by_favorite),
                         tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+
+                if (isSongDownloaded(song.mediaMetadata)) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.rounded_download_done_24),
+                        contentDescription = stringResource(R.string.status_downloaded),
+                        tint = MaterialTheme.colorScheme.onBackground.copy(0.5f),
                         modifier = Modifier.size(16.dp)
                     )
                 }

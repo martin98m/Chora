@@ -12,7 +12,9 @@ import com.craftworks.music.data.model.MediaQuery
 import com.craftworks.music.data.model.ScrobbleEvent
 import com.craftworks.music.data.model.getProvider
 import com.craftworks.music.data.model.id
+import com.craftworks.music.data.model.providerId
 import com.craftworks.music.managers.DataRefreshManager
+import com.craftworks.music.managers.DownloadTracker
 import com.craftworks.music.managers.MediaProviderManager
 import com.craftworks.music.utils.StringUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -57,6 +59,12 @@ class SongRepository @Inject constructor(
     }
 
     fun downloadSong(song: MediaMetadata, template: String, playlistName: String = "{playlist}", playlistIndex: String = "{playlist_index}") {
+        val providerId = song.providerId
+        val songId = song.id
+        // Already downloaded: don't create a duplicate file.
+        if (providerId != null && songId != null && DownloadTracker.isDownloaded(providerId, songId))
+            return
+
         val values = mapOf(
             "title" to StringUtils.makeValidFilename(song.title.toString()),
             "album" to StringUtils.makeValidFilename(song.albumTitle.toString()),
@@ -79,6 +87,8 @@ class SongRepository @Inject constructor(
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_MUSIC, fileName)
 
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        manager.enqueue(request)
+        val downloadId = manager.enqueue(request)
+        if (providerId != null && songId != null)
+            DownloadTracker.track(providerId, songId, downloadId)
     }
 }
